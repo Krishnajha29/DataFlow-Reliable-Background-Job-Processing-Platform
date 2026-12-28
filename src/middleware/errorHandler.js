@@ -49,6 +49,12 @@ function errorHandler(err, req, res, _next) {
     appError = new AppError('Validation failed.', 400, 'VALIDATION_ERROR', details);
   } else if (err?.name === 'PrismaClientKnownRequestError') {
     appError = handlePrismaError(err) || new AppError('Database request failed.', 500, 'DATABASE_ERROR');
+  } else if (err?.name === 'PrismaClientInitializationError') {
+    appError = new AppError(
+      'Database is currently unavailable. Please ensure PostgreSQL is running and DATABASE_URL is configured.',
+      503,
+      'DATABASE_UNAVAILABLE'
+    );
   } else if (err?.name === 'JsonWebTokenError') {
     appError = new AppError('Invalid authentication token.', 401, 'INVALID_TOKEN');
   } else if (err?.name === 'TokenExpiredError') {
